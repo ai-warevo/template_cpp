@@ -14,11 +14,12 @@ FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install gcc-15 and gcovr from Ubuntu toolchain PPA
+# Install gcc-15 and gcovr from PPA
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        software-properties-common && \
-    add-apt-repository -y ppa:ubuntu-toolchain-r/test && \
+        gnupg && \
+    apt-key adv --keyserver keyserver.ubuntu.com --recv-keys C8EC952E2A0E1FBDC5090F6A2C277A0A352154E5 && \
+    echo "deb http://ppa.launchpad.net/ubuntu-toolchain-r/test/ubuntu jammy main" > /etc/apt/sources.list.d/gcc-15-ppa.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
         gcc-15 \
