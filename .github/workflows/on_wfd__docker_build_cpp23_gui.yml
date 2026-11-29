@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [gcc-15, clang-22-libstdc]
+        variant: [gcc-15, clang-22-libstdc, clang-22-libcxx]
     steps:
       - uses: actions/checkout@main
 
@@ -58,14 +58,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [gcc-15, clang-22-libstdc]
+        variant: [gcc-15, clang-22-libstdc, clang-22-libcxx]
     steps:
       - name: Verify ${{ matrix.variant }} GUI image
         run: |
-          echo "=== GUI ${{ matrix.variant }} ===" 
+          echo "=== GUI ${{ matrix.variant }} ==="
           docker run --rm ghcr.io/ai-warevo/ci-cpp23-gui:${{ matrix.variant }} cmake --version | head -1
           docker run --rm ghcr.io/ai-warevo/ci-cpp23-gui:${{ matrix.variant }} ninja --version
-          echo "=== GLFW ===" 
+          echo "=== GLFW ==="
           docker run --rm ghcr.io/ai-warevo/ci-cpp23-gui:${{ matrix.variant }} ls /opt/deps/*/lib/pkgconfig/glfw* 2>/dev/null || echo "GLFW found in variant"
-          echo "=== Xvfb ===" 
+          echo "=== Xvfb ==="
           docker run --rm ghcr.io/ai-warevo/ci-cpp23-gui:${{ matrix.variant }} which Xvfb
