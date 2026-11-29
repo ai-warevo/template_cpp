@@ -51,10 +51,10 @@ RUN mkdir -p /opt/deps/clang-22-libcxx/src && \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DFMT_TEST=OFF && \
     cmake --build . --parallel && cmake --install . && \
     cd /opt/deps/clang-22-libcxx/src && rm -rf fmt && \
-    # TDLib (libc++)
+    # TDLib (libc++) — with -fno-strict-aliasing for compatibility
     git clone --depth 1 https://github.com/tdlib/td.git && \
     cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++" \
+    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++ -fno-strict-aliasing" \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx \
         -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
     cmake --build . -j$(nproc) && \

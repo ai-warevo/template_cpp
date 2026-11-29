@@ -53,6 +53,15 @@ RUN mkdir -p /opt/deps/clang-22-libstdc/src && \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DFMT_TEST=OFF && \
     cmake --build . --parallel && cmake --install . && \
     cd /opt/deps/clang-22-libstdc/src && rm -rf fmt && \
+    # TDLib (libstdc++) — with -fno-strict-aliasing for compatibility
+    git clone --depth 1 https://github.com/tdlib/td.git && \
+    cd td && mkdir build && cd build && \
+    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-fno-strict-aliasing" \
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc \
+        -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
+    cmake --build . -j$(nproc) && \
+    cmake --install . && \
+    cd /opt/deps/clang-22-libstdc/src && rm -rf td && \
     # TDLib (libstdc++)
     git clone --depth 1 https://github.com/tdlib/td.git && \
     cd td && mkdir build && cd build && \
