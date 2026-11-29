@@ -1,83 +1,54 @@
 # syntax=docker/dockerfile:1.7
-#
-# CI image for C++23 with clang-22 (libstdc++ default)
-# Inherits from: ghcr.io/ai-warevo/ci-cpp23:base
-#
-# Toolchain: clang-22 (libstdc++ default)
-# Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2, TDLib
-# Installed to: /opt/deps/clang-22-libstdc/
-#
-# Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdc
-
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
 FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install clang-22, lld-22, clang-format-22, clang-tidy-22 from LLVM repo, and gcc-15/g++-15 from Ubuntu toolchain PPA
-RUN curl -sSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm-archive-keyring.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/ubuntu jammy main" > /etc/apt/sources.list.d/llvm.list && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        software-properties-common && \
-    add-apt-repository -y ppa:ubuntu-toolchain-r/test && \
-    apt-get update && \
+# Install clang-22 + libstdc++-15-dev (needed for C++23 import std;)
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         clang-22 \
-        clang-format-22 \
-        clang-tidy-22 \
         lld-22 \
-        libclang-rt-22-dev \
-        gcc-15 \
-        g++-15 && \
+        clang-tools-22 \
+        libstdc++-15-dev \
+        llvm-22-tools && \
     rm -rf /var/lib/apt/lists/* && \
-    ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy && \
-    ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format && \
-    clang++-22 --version
+    ln -sf /usr/bin/clang-22 /usr/bin/clang && \
+    ln -sf /usr/bin/clang++-22 /usr/bin/clang++ && \
+    ln -sf /usr/bin/lld-22 /usr/bin/lld && \
+    ln -sf /usr/bin/llvm-cov-22 /usr/bin/llvm-cov && \
+    ln -sf /usr/bin/llvm-profdata-22 /usr/bin/llvm-profdata && \
+    clang++ --version
 
-# Pre-populate dependencies: Catch2, spdlog, fmt (libstdc++)
+ENV CC=clang CXX=clang++
+
+# Pre-populate dependencies built with clang-22 + libstdc++
 RUN mkdir -p /opt/deps/clang-22-libstdc/src && \
     cd /opt/deps/clang-22-libstdc/src && \
-    # Catch2 v3.6.0 (libstdc++)
     git clone --branch v3.6.0 --depth 1 https://github.com/catchorg/Catch2.git && \
-    cd Catch2 && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DBUILD_TESTING=OFF && \
-    cmake --build . --parallel && cmake --install . && \
+    cmake -S Catch2 -B Catch2/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DBUILD_TESTING=OFF && \
+    cmake --build Catch2/build && cmake --install Catch2/build && \
     echo 'set(Catch2_SOURCE_DIR "/opt/deps/clang-22-libstdc/src/Catch2")' >> /opt/deps/clang-22-libstdc/lib/cmake/Catch2/Catch2Config.cmake && \
-    cd /opt/deps/clang-22-libstdc/src && \
-    # spdlog v1.14.1 (libstdc++)
     git clone --branch v1.14.1 --depth 1 https://github.com/gabime/spdlog.git && \
-    cd spdlog && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_EXAMPLE=OFF && \
-    cmake --build . --parallel && cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf spdlog && \
-    # fmt v11.0.2 (libstdc++)
+    cmake -S spdlog -B spdlog/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_EXAMPLE=OFF && \
+    cmake --build spdlog/build && cmake --install spdlog/build && \
+    rm -rf spdlog && \
     git clone --branch 11.0.2 --depth 1 https://github.com/fmtlib/fmt.git && \
-    cd fmt && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DFMT_TEST=OFF && \
-    cmake --build . --parallel && cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf fmt && \
-    # TDLib (libstdc++) — with -fno-strict-aliasing for compatibility
+    cmake -S fmt -B fmt/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DFMT_TEST=OFF && \
+    cmake --build fmt/build && cmake --install fmt/build && \
+    rm -rf fmt && \
     git clone --depth 1 https://github.com/tdlib/td.git && \
-    cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-fno-strict-aliasing" \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc \
+    cmake -S td -B td/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc \
         -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
-    cmake --build . -j$(nproc) && \
-    cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf td
+    cmake --build td/build && cmake --install td/build && \
+    rm -rf td
 
-# Install header-only deps to /opt/deps/include (shared)
+# Header-only deps
 RUN mkdir -p /opt/deps/include && \
     cd /tmp && \
-    # nlohmann/json v3.11.3
     git clone --branch v3.11.3 --depth 1 https://github.com/nlohmann/json.git && \
     cp -r json/include/nlohmann /opt/deps/include/ && \
     rm -rf json && \
-    # STB
     git clone --depth 1 https://github.com/nothings/stb.git && \
     mkdir -p /opt/deps/include/stb && \
     cp stb/*.h /opt/deps/include/stb/ && \

@@ -1,12 +1,7 @@
 # syntax=docker/dockerfile:1.7
-#
-# Base CI image for C++23 projects.
-# Contains: cmake, ninja, git, build essentials, SSL/zlib, ccache.
-# No toolchains (added in child images).
-#
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:base
 
-FROM ubuntu:jammy
+FROM ubuntu:26.04
 
 ENV TZ=Asia/Krasnoyarsk
 ENV DEBIAN_FRONTEND=noninteractive
