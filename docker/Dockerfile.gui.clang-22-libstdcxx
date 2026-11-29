@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
 #
 # GUI CI image for C++23 with clang-22 (libstdc++)
-# Inherits from: ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdc
+# Inherits from: ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdcxx
 #
 # Adds: X11/OpenGL dev packages, Xvfb for headless GUI testing
 # GLFW 3.4 and Dear ImGui already in parent image at /opt/deps/clang-22-libstdc/
 #
-# Pushed to ghcr.io/ai-warevo/ci-cpp23-gui:clang-22-libstdc
+# Pushed to ghcr.io/ai-warevo/ci-cpp23-gui:clang-22-libstdcxx
 
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdc
 FROM ${BASE_IMAGE}
