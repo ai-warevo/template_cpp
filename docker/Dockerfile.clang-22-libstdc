@@ -61,15 +61,6 @@ RUN mkdir -p /opt/deps/clang-22-libstdc/src && \
         -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
     cmake --build . -j$(nproc) && \
     cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf td && \
-    # TDLib (libstdc++)
-    git clone --depth 1 https://github.com/tdlib/td.git && \
-    cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc \
-        -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
-    cmake --build . --parallel $(nproc) && \
-    cmake --install . && \
     cd /opt/deps/clang-22-libstdc/src && rm -rf td
 
 # Install header-only deps to /opt/deps/include (shared)

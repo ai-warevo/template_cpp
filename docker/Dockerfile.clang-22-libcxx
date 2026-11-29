@@ -7,6 +7,8 @@
 # Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2, TDLib
 # Installed to: /opt/deps/clang-22-libcxx/
 #
+# Uses official LLVM apt.llvm.org repository for libc++1-22 (Debian trixie has broken ABI)
+#
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
 
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
@@ -14,7 +16,15 @@ FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install clang-22, lld-22, and libc++ development files
+# Add official LLVM repository to get correct libc++1-22 runtime
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl gpg && \
+    curl -sSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/debian jammy main" > /etc/apt/sources.list.d/llvm.list && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install clang-22, lld-22, and libc++ development files from LLVM repo
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         clang-22 \
@@ -51,10 +61,10 @@ RUN mkdir -p /opt/deps/clang-22-libcxx/src && \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DFMT_TEST=OFF && \
     cmake --build . --parallel && cmake --install . && \
     cd /opt/deps/clang-22-libcxx/src && rm -rf fmt && \
-    # TDLib (libc++) — with -fno-strict-aliasing for compatibility
+    # TDLib (libc++)
     git clone --depth 1 https://github.com/tdlib/td.git && \
     cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++ -fno-strict-aliasing" \
+    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++" \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx \
         -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
     cmake --build . -j$(nproc) && \
