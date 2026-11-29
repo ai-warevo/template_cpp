@@ -1,1 +1,4 @@
 *
+!docker/conanfile.txt
+!docker/profiles/
+!docker/profiles/*

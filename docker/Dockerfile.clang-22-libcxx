@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1.7
+# Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
+
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
 FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install clang-22 + libc++-22-dev
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         clang-22 \
@@ -25,34 +26,7 @@ ENV CC=clang CXX=clang++
 ENV CXXFLAGS="-stdlib=libc++"
 ENV LDFLAGS="-stdlib=libc++ -lc++abi"
 
-# Pre-populate dependencies built with clang-22 + libc++
-RUN mkdir -p /opt/deps/clang-22-libcxx/src && \
-    cd /opt/deps/clang-22-libcxx/src && \
-    git clone --branch v3.6.0 --depth 1 https://github.com/catchorg/Catch2.git && \
-    cmake -S Catch2 -B Catch2/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DBUILD_TESTING=OFF && \
-    cmake --build Catch2/build && cmake --install Catch2/build && \
-    echo 'set(Catch2_SOURCE_DIR "/opt/deps/clang-22-libcxx/src/Catch2")' >> /opt/deps/clang-22-libcxx/lib/cmake/Catch2/Catch2Config.cmake && \
-    git clone --branch v1.14.1 --depth 1 https://github.com/gabime/spdlog.git && \
-    cmake -S spdlog -B spdlog/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_EXAMPLE=OFF && \
-    cmake --build spdlog/build && cmake --install spdlog/build && \
-    rm -rf spdlog && \
-    git clone --branch 11.0.2 --depth 1 https://github.com/fmtlib/fmt.git && \
-    cmake -S fmt -B fmt/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DFMT_TEST=OFF && \
-    cmake --build fmt/build && cmake --install fmt/build && \
-    rm -rf fmt && \
-    git clone --depth 1 https://github.com/tdlib/td.git && \
-    cmake -S td -B td/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx \
-        -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
-    cmake --build td/build && cmake --install td/build && \
-    rm -rf td
+COPY docker/profiles/clang-22-libcxx /opt/conan2/profiles/default
 
-# Header-only deps
-RUN mkdir -p /opt/deps/include && \
-    cd /tmp && \
-    git clone --branch v3.11.3 --depth 1 https://github.com/nlohmann/json.git && \
-    cp -r json/include/nlohmann /opt/deps/include/ && \
-    rm -rf json && \
-    git clone --depth 1 https://github.com/nothings/stb.git && \
-    mkdir -p /opt/deps/include/stb && \
-    cp stb/*.h /opt/deps/include/stb/ && \
-    rm -rf stb
+RUN conan install /opt/conanfile.txt --build=missing && \
+    rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s

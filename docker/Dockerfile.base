@@ -19,10 +19,20 @@ RUN apt-get update && \
         gpg \
         libssl-dev \
         ninja-build \
+        python3 \
         qrencode \
         zlib1g-dev && \
-    rm -rf /var/lib/apt/lists/* && \
-    cmake --version && \
-    ninja --version
+    rm -rf /var/lib/apt/lists/*
 
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+ENV UV_TOOL_DIR=/opt/uv/tools
+ENV UV_TOOL_BIN_DIR=/usr/local/bin
+ENV CONAN_HOME=/opt/conan2
 ENV AW_DEPS_DIR=/opt/deps
+
+RUN uv tool install --no-cache conan && \
+    cmake --version && \
+    ninja --version && \
+    conan --version
+COPY docker/conanfile.txt /opt/conanfile.txt
