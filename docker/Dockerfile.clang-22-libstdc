@@ -4,8 +4,10 @@
 # Inherits from: ghcr.io/ai-warevo/ci-cpp23:base
 #
 # Toolchain: clang-22 (libstdc++ default)
-# Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2, TDLib
+# Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2
 # Installed to: /opt/deps/clang-22-libstdc/
+#
+# Note: TDLib is NOT included (clang-22 builds only use it via gcc-15 variant)
 #
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdc
 
@@ -52,16 +54,7 @@ RUN mkdir -p /opt/deps/clang-22-libstdc/src && \
     CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc -DFMT_TEST=OFF && \
     cmake --build . --parallel && cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf fmt && \
-    # TDLib (libstdc++)
-    git clone --depth 1 https://github.com/tdlib/td.git && \
-    cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libstdc \
-        -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
-    cmake --build . --parallel $(nproc) && \
-    cmake --install . && \
-    cd /opt/deps/clang-22-libstdc/src && rm -rf td
+    cd /opt/deps/clang-22-libstdc/src && rm -rf fmt
 
 # Install header-only deps to /opt/deps/include (shared)
 RUN mkdir -p /opt/deps/include && \

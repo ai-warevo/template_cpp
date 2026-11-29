@@ -4,8 +4,10 @@
 # Inherits from: ghcr.io/ai-warevo/ci-cpp23:base
 #
 # Toolchain: clang-22 -stdlib=libc++
-# Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2, TDLib
+# Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2
 # Installed to: /opt/deps/clang-22-libcxx/
+#
+# Note: TDLib is NOT included (incompatible with libc++, only used by gcc-15 variant)
 #
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
 
@@ -26,7 +28,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/* && \
     clang++-22 --version
 
-# Pre-populate dependencies: Catch2, spdlog, fmt, TDLib (all with libc++)
+# Pre-populate dependencies: Catch2, spdlog, fmt (all with libc++)
 RUN mkdir -p /opt/deps/clang-22-libcxx/src && \
     cd /opt/deps/clang-22-libcxx/src && \
     # Catch2 v3.6.0 (libc++)
@@ -50,16 +52,7 @@ RUN mkdir -p /opt/deps/clang-22-libcxx/src && \
     CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++" \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx -DFMT_TEST=OFF && \
     cmake --build . --parallel && cmake --install . && \
-    cd /opt/deps/clang-22-libcxx/src && rm -rf fmt && \
-    # TDLib (libc++)
-    git clone --depth 1 https://github.com/tdlib/td.git && \
-    cd td && mkdir build && cd build && \
-    CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 CXXFLAGS="-stdlib=libc++" \
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps/clang-22-libcxx \
-        -DTDLIB_SHARED=OFF -DBUILD_SHARED_LIBS=OFF -DTD_CLI=OFF -DBUILD_TESTING=OFF && \
-    cmake --build . -j$(nproc) && \
-    cmake --install . && \
-    cd /opt/deps/clang-22-libcxx/src && rm -rf td
+    cd /opt/deps/clang-22-libcxx/src && rm -rf fmt
 
 # Install header-only deps to /opt/deps/include (shared)
 RUN mkdir -p /opt/deps/include && \
