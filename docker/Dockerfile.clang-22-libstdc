@@ -14,13 +14,17 @@ FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install clang-22, lld-22, libstdc++-15-dev (for import std;), and compiler-rt for sanitizers
+# Install clang-22, lld-22, and gcc-15/g++-15 from forky (for libstdc++-15 import std; support)
+# We keep clang-22 as the primary compiler but install gcc-15 to get correct libstdc++-15-dev
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         clang-22 \
         lld-22 \
-        libstdc++-15-dev \
         libclang-rt-22-dev && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends -t forky \
+        gcc-15 \
+        g++-15 && \
     rm -rf /var/lib/apt/lists/* && \
     clang++-22 --version
 
