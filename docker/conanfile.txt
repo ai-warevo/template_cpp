@@ -1,5 +1,5 @@
 [requires]
-fmt/12.2.0
+fmt/12.1.0
 spdlog/1.17.0
 catch2/3.16.1
 nlohmann_json/3.12.0
