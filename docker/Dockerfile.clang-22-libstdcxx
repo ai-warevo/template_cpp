@@ -23,7 +23,7 @@ RUN apt-get update && \
 
 ENV CC=clang CXX=clang++
 
-COPY docker/profiles/clang-22-libstdc /opt/conan2/profiles/default
+COPY docker/profiles/clang-22-libstdcxx /opt/conan2/profiles/default
 
 RUN conan install /opt/conanfile.txt --build=missing && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s
