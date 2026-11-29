@@ -14,9 +14,13 @@ FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install gcc-15 and gcovr
+# Install gcc-15 and gcovr from Ubuntu toolchain PPA
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends -t forky \
+    apt-get install -y --no-install-recommends \
+        software-properties-common && \
+    add-apt-repository -y ppa:ubuntu-toolchain-r/test && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
         gcc-15 \
         g++-15 \
         gcovr && \

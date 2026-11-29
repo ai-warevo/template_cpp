@@ -7,8 +7,6 @@
 # Dependencies: spdlog v1.14.1, Catch2 v3.6.0, fmt v11.0.2, TDLib
 # Installed to: /opt/deps/clang-22-libcxx/
 #
-# Uses official LLVM apt.llvm.org repository for libc++1-22 (Debian trixie has broken ABI)
-#
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
 
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
@@ -16,24 +14,24 @@ FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Add official LLVM repository to get correct libc++1-22 runtime
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        curl gpg && \
-    curl -sSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm-archive-keyring.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/debian jammy main" > /etc/apt/sources.list.d/llvm.list && \
-    rm -rf /var/lib/apt/lists/*
+# Add LLVM official repository for clang-22 + libc++-22 (compatible versions)
+RUN curl -sSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/ubuntu jammy main" > /etc/apt/sources.list.d/llvm.list
 
-# Install clang-22, lld-22, and libc++ development files from LLVM repo
+# Install clang-22, lld-22, clang-format-22, clang-tidy-22, and libc++ development files
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         clang-22 \
+        clang-format-22 \
+        clang-tidy-22 \
         lld-22 \
         libc++-22-dev \
         libc++abi-22-dev \
         libunwind-22-dev \
         libclang-rt-22-dev && \
     rm -rf /var/lib/apt/lists/* && \
+    ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy && \
+    ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format && \
     clang++-22 --version
 
 # Pre-populate dependencies: Catch2, spdlog, fmt, TDLib (all with libc++)

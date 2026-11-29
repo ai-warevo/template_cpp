@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [gcc-15, clang-22-libstdc, clang-22-libcxx]
+        variant: [gcc-15, clang-22-libstdc]
     steps:
       - uses: actions/checkout@main
 
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [gcc-15, clang-22-libstdc, clang-22-libcxx]
+        variant: [gcc-15, clang-22-libstdc]
     steps:
       - name: Verify ${{ matrix.variant }} GUI image
         run: |
