@@ -19,8 +19,8 @@ RUN echo 'deb https://deb.debian.org/debian forky main' > /etc/apt/sources.list.
         build-essential \
         ca-certificates \
         ccache \
-        clang-format-18 \
-        clang-tidy-18 \
+        clang-format-22 \
+        clang-tidy-22 \
         cmake \
         gdb \
         gperf \
@@ -30,8 +30,8 @@ RUN echo 'deb https://deb.debian.org/debian forky main' > /etc/apt/sources.list.
         qrencode \
         zlib1g-dev && \
     rm -rf /var/lib/apt/lists/* && \
-    ln -sf /usr/bin/clang-tidy-18 /usr/bin/clang-tidy && \
-    ln -sf /usr/bin/clang-format-18 /usr/bin/clang-format && \
+    ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy && \
+    ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format && \
     cmake --version && \
     ninja --version
 
