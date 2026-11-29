@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,3 +47,38 @@ jobs:
           RUN_GUI_TESTS: "0"
         shell: bash
         run: bash templates/selftest.sh
+
+  # ────────────────────────────────────────────────────────────
+  # COVERAGE — generate HTML report and SVG badge
+  # ────────────────────────────────────────────────────────────
+  coverage:
+    name: Coverage
+    needs: selftest
+    uses: ai-warevo/.github/.github/workflows/reusable__common__coverage_cpp23.yml@main
+    with:
+      min_coverage: 0
+      deploy_pages: true
+      deploy_badge: true
+      pages_branch: gh-pages
+      badges_branch: badges
+      working_directory: .
+      coverage_cmd: >-
+        mkdir -p .coverage-project &&
+        bash templates/scaffold.sh init static --name coverage_check --ns aw::coverage --out .coverage-project &&
+        cmake -S .coverage-project -B .coverage-project/build
+        -DFETCHCONTENT_SOURCE_DIR_AW_CMAKE_MODULES=${{ github.workspace }}
+        -DCOVERAGE_CHECK_BUILD_TESTS=ON -DAW_ENABLE_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug &&
+        cmake --build .coverage-project/build &&
+        ctest --test-dir .coverage-project/build --output-on-failure &&
+        mkdir -p htmlcov &&
+        gcovr --gcov-executable gcov-15 --root .coverage-project
+        --object-directory .coverage-project/build --exclude '.*/_deps/.*'
+        --xml-pretty --xml coverage.xml --html-details htmlcov/index.html
+      coverage_artifacts_path: |
+        coverage.xml
+        htmlcov/
+      coverage_xml_path: coverage.xml
+      coverage_html_path: htmlcov
+    permissions:
+      contents: write
+      actions: read

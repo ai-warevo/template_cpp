@@ -21,7 +21,7 @@ The generator is pure Bash (3.2+), so it runs on Linux, macOS and Windows Git Ba
 
 ## CI/CD
 
-`pr-fast.yml` calls the shared `ai-warevo/.github` reusable workflow for formatting, build, clang-tidy, and test checks. The selftest, Windows, ShellCheck, sanitizer/coverage, and CI-container checks remain project-specific because they validate this repository's generator and templates. Releases are run from the GitHub Actions **Release** workflow, which uses shared changelog and release actions; no project release scripts are required.
+`pr-fast.yml` calls the shared `ai-warevo/.github` reusable workflow for formatting, build, clang-tidy, and test checks. The selftest, Windows, ShellCheck, sanitizer/coverage, and CI-container checks remain project-specific because they validate this repository's generator and templates. Pushes to `main` also publish the generated coverage HTML report to `gh-pages` and the SVG badge to `badges`. Releases are run from the GitHub Actions **Release** workflow, which uses shared changelog and release actions; no project release scripts are required.
 
 ## Quick start
 

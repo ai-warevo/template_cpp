@@ -17,19 +17,15 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 ### Changed
 
 - Move CI Dockerfiles into `docker/` and update container image workflows.
+- Publish coverage HTML reports to `gh-pages` and SVG badges to `badges` on main pushes.
+- Add `Makefile` to generated projects: `build`, `test`, `lint`, `format`, `coverage`, `asan`, `tsan`, `clean` targets matching the preset matrix.
+- Update generated `CMakePresets.json` to version 6: add `gcc-15-*`, `clang18-libcxx-*`, `clang18-libstdcxx-*`, `msvc-*`, and `gcc-15-coverage`/`asan`/`tsan` presets.
 
 ## [0.6.4] - 2026-11-25
 
 ### Changed
 
-- ci
-- ci
-- ci
-- ci
-- ci
-- ci
-- ci
-- ci
+
 - Merge branch 'main' of https://github.com/ai-warevo/template_cpp
 - fix cache
 
@@ -41,11 +37,6 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Changed
 
-- fix cache
-- fix cache
-- fix cache
-- fix cache
-- fix cache
 - caching
 
 ## [0.6.2] - 2026-11-24
@@ -69,8 +60,6 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Added
 
-- gui
-- gui
 - add cmake modules and base CMakeLists to _common for reuse
 - add CHANGELOG.md to _common template
 - add common root files to _common template
@@ -78,8 +67,6 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Changed
 
-- fixik
-- fixik
 - wayland go away
 - eliminate remaining // comments in test files and inline comments
 - clean up C++ comments and update AGENTS.md
@@ -88,13 +75,8 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 - clarify certificate export and FetchContent cache clearing
 - add certificate setup instructions directly in CodeSign.cmake
 - add comprehensive Windows code signing setup guide
-- ci
-- ai
-- ai
-- ai
 - remove CMakeLists.txt and duplicate CMakePresets.json from root
 - remove duplicated cmake modules from _common (use FetchContent)
-- ai slop
 - move CI/CD templates to _common for DRY
 - add known issues and solutions from gitsync project
 - parametrize container image in all workflows
@@ -105,24 +87,14 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Fixed
 
-- gui gg
-- ci
-- fix
-- fixes
 - wayland=off
-- fixes
-- fixes
-- ci
-- ai
 - selftest to auto-answer prompts and filter internal templates
 - remove tracked CMakeUserPresets.json and add shared CMakePresets.json root
-- tools
 - ignore code signing errors if certificate not found
 - use named arguments for aw_find_winsdk_tool()
 - use include(Windows/WindowsSDK) instead of CMAKE_CURRENT_LIST_DIR
 - use CMAKE_CURRENT_LIST_DIR for WindowsSDK include
 - correct include path and cmake_parse_arguments in CodeSign.cmake
-- ai slop
 - remove trailing slashes from gcovr_source_filter for consistency
 - remove env.CI_CONTAINER_IMAGE from container.image
 - enable coverage badge updates for scheduled/manual runs
@@ -198,9 +170,6 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 - Update README.md
 - centralize C++23 compiler & consumer integration modules
-- fix
-- fix
-- ci
 
 ### Fixed
 
@@ -217,9 +186,7 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 - use shared release workflow
 - restore generator release workflow
-- fix
 - Merge branch 'main' of github.com:ai-warevo/template_cpp
-- ik
 
 ## [0.5.1] - 2026-11-20
 
