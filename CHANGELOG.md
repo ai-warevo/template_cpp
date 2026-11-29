@@ -21,6 +21,18 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 - Add `Makefile` to generated projects: `build`, `test`, `lint`, `format`, `coverage`, `asan`, `tsan`, `clean` targets matching the preset matrix.
 - Update generated `CMakePresets.json` to version 6: add `gcc-15-*`, `clang18-libcxx-*`, `clang18-libstdcxx-*`, `msvc-*`, and `gcc-15-coverage`/`asan`/`tsan` presets.
 
+## [0.6.6] - 2026-11-28
+
+### Changed
+
+- Maintenance release
+
+## [0.6.5] - 2026-11-28
+
+### Changed
+
+- Maintenance release
+
 ## [0.6.4] - 2026-11-25
 
 ### Changed
