@@ -1,7 +1,14 @@
 # syntax=docker/dockerfile:1.7
 #
-# CI image for C++23 projects (tpl / tobus).
-# Pushed to ghcr.io/ai-warevo/ci-cpp23 on tag.
+# DEPRECATED: Monolithic CI image (all toolchains in one).
+# Use modular images instead via GitHub Actions workflows:
+#   - docker/Dockerfile.base + docker/Dockerfile.gcc-15
+#   - docker/Dockerfile.base + docker/Dockerfile.clang-22-libstdc
+#   - docker/Dockerfile.base + docker/Dockerfile.clang-22-libcxx
+#
+# This file is kept for backwards compatibility only.
+# It contains all toolchains: gcc-15, clang-22 (libc++ and libstdc++).
+# Pushed to ghcr.io/ai-warevo/ci-cpp23 on tag (legacy, not recommended).
 #
 # Toolchains:
 #   gcc-15 (libstdc++) — default gcc/g++ (from Debian forky/unstable)
