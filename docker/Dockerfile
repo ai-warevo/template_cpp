@@ -5,11 +5,11 @@
 #
 # Toolchains:
 #   gcc-15 (libstdc++) — default gcc/g++ (from Debian forky/unstable)
-#   clang-18 (libc++)   — clang++-18 -stdlib=libc++ (from Debian trixie)
-#   clang-18 (libstdc++) — clang++-18, default stdlib (from Debian trixie)
+#   clang-22 (libc++)   — clang++-22 -stdlib=libc++ (from Debian trixie)
+#   clang-22 (libstdc++) — clang++-22, default stdlib (from Debian trixie)
 # Linters:
-#   clang-tidy-18 (from Debian trixie)
-#   clang-format-18 (>= 15, from Debian trixie)
+#   clang-tidy-22 (from Debian trixie)
+#   clang-format-22 (>= 15, from Debian trixie)
 # Bundled: cmake, ninja-build, gcovr (forky), gdb, lld, ASan/TSan runtimes
 #
 # Usage in GitHub Actions:
@@ -31,19 +31,20 @@ RUN echo 'deb https://deb.debian.org/debian forky main' > /etc/apt/sources.list.
         build-essential \
         ca-certificates \
         ccache \
-        clang-18 \
-        clang-format-18 \
-        clang-tidy-18 \
+        clang-22 \
+        clang-format-22 \
+        clang-tidy-22 \
         cmake \
         gdb \
         gperf \
         git \
         libssl-dev \
-        lld-18 \
-        libc++-18-dev \
-        libc++abi-18-dev \
-        libunwind-18-dev \
-        libclang-rt-18-dev \
+        lld-22 \
+        libc++-22-dev \
+        libc++abi-22-dev \
+        libunwind-22-dev \
+        libclang-rt-22-dev \
+        libstdc++-15-dev \
         ninja-build \
         qrencode \
         zlib1g-dev && \
@@ -56,10 +57,10 @@ RUN echo 'deb https://deb.debian.org/debian forky main' > /etc/apt/sources.list.
     rm -rf /var/lib/apt/lists/* && \
     ln -sf /usr/bin/gcc-15 /usr/bin/gcc && \
     ln -sf /usr/bin/g++-15 /usr/bin/g++ && \
-    ln -sf /usr/bin/clang-tidy-18 /usr/bin/clang-tidy && \
-    ln -sf /usr/bin/clang-format-18 /usr/bin/clang-format && \
+    ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy && \
+    ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format && \
     g++-15 --version && \
-    clang++-18 --version
+    clang++-22 --version
 
 # Pre-populate stable third-party dependencies into /opt/deps for local-first caching
 ENV AW_DEPS_DIR=/opt/deps
@@ -98,7 +99,7 @@ RUN mkdir -p /opt/deps/src && \
     # TDLib (Telegram Database Library, for future Telegram app)
     git clone --depth 1 https://github.com/tdlib/td.git && \
     cd td && mkdir build && cd build && \
-    CXXFLAGS="-stdlib=libc++" CC=/usr/bin/clang-18 CXX=/usr/bin/clang++-18 \
+    CXXFLAGS="-stdlib=libc++" CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22 \
     cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/deps \
         -DTD_ENABLE_LTO=ON -DTD_ENABLE_PCH=ON && \
     cmake --build . -j$(nproc) --target install && \
