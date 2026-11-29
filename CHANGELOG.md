@@ -16,10 +16,15 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Changed
 
+- Upgrade Docker images and CI from clang-18 to clang-22 for full C++23 module support (`import std;`).
+- Update CI container build workflows to use `clang-22-libstdc` and `clang-22-libcxx` variants.
+- Ensure `libstdc++-15-dev` is installed in `clang-22-libstdc` image for C++23 module resolution.
+- Update CMakePresets.json root presets to reference clang-22 (`clang22-libcxx`, `clang22-libstdc`).
+- Update DependencyCache.cmake toolchain variant detection for clang-22 libstdc++ and libc++ paths.
 - Move CI Dockerfiles into `docker/` and update container image workflows.
 - Publish coverage HTML reports to `gh-pages` and SVG badges to `badges` on main pushes.
 - Add `Makefile` to generated projects: `build`, `test`, `lint`, `format`, `coverage`, `asan`, `tsan`, `clean` targets matching the preset matrix.
-- Update generated `CMakePresets.json` to version 6: add `gcc-15-*`, `clang18-libcxx-*`, `clang18-libstdcxx-*`, `msvc-*`, and `gcc-15-coverage`/`asan`/`tsan` presets.
+- Update generated `CMakePresets.json` to version 6: add `gcc-15-*`, `clang22-libcxx-*`, `clang22-libstdcxx-*`, `msvc-*`, and `gcc-15-coverage`/`asan`/`tsan` presets.
 
 ## [0.6.6] - 2026-11-28
 
