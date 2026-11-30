@@ -115,8 +115,19 @@ function(aw_code_sign_target)
         string(REPLACE ";" "','" _servers_array "${_SIGN_TIMESTAMP_SERVERS}")
         set(_servers_array "'${_servers_array}'")
         
-        # Absolute path to codesign script in tools/
-        set(_CODESIGN_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../tools/codesign.ps1")
+        # Script location: in template_cpp/tools/ via FetchContent or local project
+        # When included via FetchContent, aw_cmake_modules_SOURCE_DIR is available
+        # When included locally (gitsync/cmake), use relative path from cmake/Windows/
+        if(DEFINED aw_cmake_modules_SOURCE_DIR)
+            set(_CODESIGN_SCRIPT "${aw_cmake_modules_SOURCE_DIR}/tools/codesign.ps1")
+        else()
+            set(_CODESIGN_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../tools/codesign.ps1")
+        endif()
+        
+        if(NOT EXISTS "${_CODESIGN_SCRIPT}")
+            message(WARNING "aw_code_sign_target(): codesign script not found at ${_CODESIGN_SCRIPT} — skipping signing")
+            return()
+        endif()
 
         add_custom_command(TARGET ${_SIGN_TARGET} POST_BUILD
             COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${_CODESIGN_SCRIPT}"
