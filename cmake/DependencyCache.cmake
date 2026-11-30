@@ -44,7 +44,7 @@ function(aw_fetch_dependency)
     string(TOLOWER "${_DEP_NAME}" _DEP_NAME_LOWER)
 
     # 1. Explicit local override (FETCHCONTENT_SOURCE_DIR_<NAME>)
-    if(DEFINED FETCHCONTENT_SOURCE_DIR_${_DEP_NAME_UPPER})
+    if(FETCHCONTENT_SOURCE_DIR_${_DEP_NAME_UPPER})
         message(STATUS "Using ${_DEP_NAME} from FETCHCONTENT_SOURCE_DIR")
         set(${_DEP_NAME}_SOURCE_DIR "${FETCHCONTENT_SOURCE_DIR_${_DEP_NAME_UPPER}}" PARENT_SCOPE)
         include(FetchContent)
