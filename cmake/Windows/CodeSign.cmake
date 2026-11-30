@@ -106,28 +106,25 @@ function(aw_code_sign_target)
     if(_SIGN_SKIP_TIMESTAMP)
         # Sign without timestamp
         add_custom_command(TARGET ${_SIGN_TARGET} POST_BUILD
-            COMMAND powershell.exe -Command "& '${_sign_tool}' sign /s MY /n '${_SIGN_CERT_NAME}' /fd SHA256 '$<TARGET_FILE:${_SIGN_TARGET}>'"
+            COMMAND powershell.exe -NoProfile -Command "& '${_sign_tool}' sign /s MY /n '${_SIGN_CERT_NAME}' /fd SHA256 '$<TARGET_FILE:${_SIGN_TARGET}>'"
             COMMENT "Signing ${_SIGN_TARGET} without timestamp..."
             VERBATIM
         )
     else()
-        # Sign with resilient timestamp fallback
+        # Sign with resilient timestamp fallback using external script
         string(REPLACE ";" "','" _servers_array "${_SIGN_TIMESTAMP_SERVERS}")
         set(_servers_array "'${_servers_array}'")
+        
+        # Get the script path (in tools/ directory)
+        get_filename_component(_CODESIGN_SCRIPT_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
+        set(_CODESIGN_SCRIPT "${_CODESIGN_SCRIPT_DIR}/../../tools/codesign.ps1")
 
         add_custom_command(TARGET ${_SIGN_TARGET} POST_BUILD
-            COMMAND powershell.exe -NoProfile -Command
-                "\$servers = @(${_servers_array}); "
-                "\$signed = \$false; "
-                "foreach (\$server in \$servers) { "
-                "    Write-Host '[template_cpp] Trying timestamp server:' \$server; "
-                "    & '${_sign_tool}' sign /s MY /n '${_SIGN_CERT_NAME}' /tr \$server /td sha256 /fd SHA256 '$<TARGET_FILE:${_SIGN_TARGET}>' 2>&1 | Out-Null; "
-                "    if (\$LASTEXITCODE -eq 0) { \$signed = \$true; break } "
-                "}; "
-                "if (-not \$signed) { "
-                "    Write-Warning '[template_cpp] All timestamp servers failed. Signing locally without timestamp...'; "
-                "    & '${_sign_tool}' sign /s MY /n '${_SIGN_CERT_NAME}' /fd SHA256 '$<TARGET_FILE:${_SIGN_TARGET}>' "
-                "}"
+            COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${_CODESIGN_SCRIPT}"
+                -SignTool "${_sign_tool}"
+                -CertName "${_SIGN_CERT_NAME}"
+                -File "$<TARGET_FILE:${_SIGN_TARGET}>"
+                -Servers @(${_servers_array})
             COMMENT "Signing ${_SIGN_TARGET} with resilient timestamp fallback..."
             VERBATIM
         )
