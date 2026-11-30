@@ -115,9 +115,8 @@ function(aw_code_sign_target)
         string(REPLACE ";" "','" _servers_array "${_SIGN_TIMESTAMP_SERVERS}")
         set(_servers_array "'${_servers_array}'")
         
-        # Get the script path (in tools/ directory)
-        get_filename_component(_CODESIGN_SCRIPT_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
-        set(_CODESIGN_SCRIPT "${_CODESIGN_SCRIPT_DIR}/../../tools/codesign.ps1")
+        # Absolute path to codesign script in tools/
+        set(_CODESIGN_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../tools/codesign.ps1")
 
         add_custom_command(TARGET ${_SIGN_TARGET} POST_BUILD
             COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${_CODESIGN_SCRIPT}"
