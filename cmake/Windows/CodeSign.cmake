@@ -112,8 +112,8 @@ function(aw_code_sign_target)
         )
     else()
         # Sign with resilient timestamp fallback using external script
-        string(REPLACE ";" "','" _servers_array "${_SIGN_TIMESTAMP_SERVERS}")
-        set(_servers_array "'${_servers_array}'")
+        # Build servers array as comma-separated string for PowerShell
+        string(REPLACE ";" "," _servers_str "${_SIGN_TIMESTAMP_SERVERS}")
         
         # Script location: in template_cpp/tools/ via FetchContent or local project
         # When included via FetchContent, aw_cmake_modules_SOURCE_DIR is available
@@ -134,7 +134,7 @@ function(aw_code_sign_target)
                 -SignTool "${_sign_tool}"
                 -CertName "${_SIGN_CERT_NAME}"
                 -File "$<TARGET_FILE:${_SIGN_TARGET}>"
-                -Servers @(${_servers_array})
+                -Servers "${_servers_str}"
             COMMENT "Signing ${_SIGN_TARGET} with resilient timestamp fallback..."
             VERBATIM
         )
