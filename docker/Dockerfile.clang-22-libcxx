@@ -15,6 +15,8 @@ RUN apt-get update && \
         libc++abi-22-dev \
         llvm-22-tools && \
     rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /lib/share && \
+    ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++ && \
     ln -sf /usr/bin/clang-22 /usr/bin/clang && \
     ln -sf /usr/bin/clang++-22 /usr/bin/clang++ && \
     ln -sf /usr/bin/lld-22 /usr/bin/lld && \
@@ -28,5 +30,6 @@ ENV LDFLAGS="-stdlib=libc++ -lc++abi"
 
 COPY docker/profiles/clang-22-libcxx /opt/conan2/profiles/default
 
-RUN conan install /opt/conanfile.txt --build=missing && \
+RUN conan install /opt/conanfile.txt -s build_type=Release --build=missing && \
+    conan install /opt/conanfile.txt -s build_type=Debug --build=missing && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s

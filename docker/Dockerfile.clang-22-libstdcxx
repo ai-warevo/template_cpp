@@ -25,5 +25,6 @@ ENV CC=clang CXX=clang++
 
 COPY docker/profiles/clang-22-libstdcxx /opt/conan2/profiles/default
 
-RUN conan install /opt/conanfile.txt --build=missing && \
+RUN conan install /opt/conanfile.txt -s build_type=Release --build=missing && \
+    conan install /opt/conanfile.txt -s build_type=Debug --build=missing && \
     rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s
