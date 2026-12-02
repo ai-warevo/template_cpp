@@ -28,9 +28,9 @@
       }
     },
     {
-      "name": "clang22-libcxx",
+      "name": "clang-22-libcxx",
       "displayName": "Debug, clang-22 + libc++",
-      "binaryDir": "${sourceDir}/build/clang22-libcxx",
+      "binaryDir": "${sourceDir}/build/clang-22-libcxx",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "clang++-22",
@@ -40,9 +40,9 @@
       }
     },
     {
-      "name": "clang22-libstdc",
+      "name": "clang-22-libstdc",
       "displayName": "Debug, clang-22 + libstdc++",
-      "binaryDir": "${sourceDir}/build/clang22-libstdc",
+      "binaryDir": "${sourceDir}/build/clang-22-libstdc",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "clang++-22"
@@ -66,12 +66,12 @@
       "configuration": "Release"
     },
     {
-      "name": "clang22-libcxx",
-      "configurePreset": "clang22-libcxx"
+      "name": "clang-22-libcxx",
+      "configurePreset": "clang-22-libcxx"
     },
     {
-      "name": "clang22-libstdc",
-      "configurePreset": "clang22-libstdc"
+      "name": "clang-22-libstdc",
+      "configurePreset": "clang-22-libstdc"
     }
   ],
   "testPresets": [
@@ -100,15 +100,15 @@
       }
     },
     {
-      "name": "clang22-libcxx",
-      "configurePreset": "clang22-libcxx",
+      "name": "clang-22-libcxx",
+      "configurePreset": "clang-22-libcxx",
       "output": {
         "outputOnFailure": true
       }
     },
     {
-      "name": "clang22-libstdc",
-      "configurePreset": "clang22-libstdc",
+      "name": "clang-22-libstdc",
+      "configurePreset": "clang-22-libstdc",
       "output": {
         "outputOnFailure": true
       }

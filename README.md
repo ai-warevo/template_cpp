@@ -108,7 +108,7 @@ make format           # clang-format
 make clean
 ```
 
-These use [`CMakePresets.json`](CMakePresets.json) (`dev` = Debug, `release`, `clang22-libcxx` = Debug with `clang++-22 -stdlib=libc++`, `clang22-libstdc` = Debug with `clang++-22`). You can also call `cmake --preset dev` yourself.
+These use [`CMakePresets.json`](CMakePresets.json) (`dev` = Debug, `release`, `clang-22-libcxx` = Debug with `clang++-22 -stdlib=libc++`, `clang-22-libstdc` = Debug with `clang++-22`). You can also call `cmake --preset dev` yourself.
 
 ### Releases
 

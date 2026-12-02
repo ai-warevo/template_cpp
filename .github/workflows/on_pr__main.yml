@@ -142,14 +142,14 @@ jobs:
         id: tsan
         uses: ai-warevo/.github/.github/actions-legacy/setup-tsan@main
         with:
-          toolchain: gcc15
+          toolchain: gcc-15
           container_mode: false
 
       - name: Setup toolchain (GCC + TSan)
         id: tc
         uses: ai-warevo/.github/.github/actions-legacy/setup-toolchain@main
         with:
-          toolchain: gcc15
+          toolchain: gcc-15
           container_mode: false
           sanitizer: thread
 
