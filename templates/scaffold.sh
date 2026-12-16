@@ -24,8 +24,6 @@ MANAGED="CMakeLists.txt Makefile src include tests examples .github README.md LI
 # Shared files/dirs copied as-is from the repository root into the generated project.
 # Not rendered (no @@KEY@@ processing) — just cp.
 SHARED_FILES=".clang-format .clang-tidy .editorconfig .gitattributes VERSION"
-# .example files copied as-is, stripping the .example suffix (e.g. CMakeUserPresets.json.example → CMakeUserPresets.json).
-EXAMPLE_FILES="CMakeUserPresets.json.example"
 KEYS="NAME NAME_ID NAME_UPPER NS NS_OPEN NS_CLOSE NS_PATH NS_UPPER MACRO_PREFIX TYPE"
 LEFTOVER_RE='@@[A-Z0-9_]+@@'
 NAME_RE='^[a-z][a-z0-9_-]*$'
@@ -290,13 +288,6 @@ EOF
         else
             cp "$ROOT_DIR/$item" "$stage/$item"
         fi
-    done
-
-    # Copy .example files from the repository root, stripping the .example suffix.
-    for src in $EXAMPLE_FILES; do
-        local base=${src%.example}
-        [ -e "$ROOT_DIR/$src" ] || die "EXAMPLE_FILES references '$src' but it does not exist in $ROOT_DIR"
-        cp "$ROOT_DIR/$src" "$stage/$base"
     done
 
     local existing='' m

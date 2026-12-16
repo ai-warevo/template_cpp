@@ -14,6 +14,10 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ## [Unreleased]
 
+### Fixed
+
+- Stop referencing the removed `CMakeUserPresets.json.example` during project generation.
+
 ### Changed
 
 - Pin Conan to 2.35.0 in the base image.

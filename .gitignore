@@ -54,5 +54,5 @@ version
 # pattern above would otherwise hide it, and FetchContent / git clone consumers would fail at configure time.
 !/VERSION
 
-# Developer-local presets (copy CMakeUserPresets.json.example)
+# Developer-local presets
 CMakeUserPresets.json
