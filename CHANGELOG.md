@@ -32,6 +32,16 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 - Add `Makefile` to generated projects: `build`, `test`, `lint`, `format`, `coverage`, `asan`, `tsan`, `clean` targets matching the preset matrix.
 - Update generated `CMakePresets.json` to version 6: add `gcc-15-*`, `clang-22-libcxx-*`, `clang-22-libstdcxx-*`, `msvc-*`, and `gcc-15-coverage`/`asan`/`tsan` presets.
 
+## [0.6.10] - 2026-12-16
+
+### Fixed
+
+- [3531932](https://github.com/ai-warevo/template_cpp/commit/353193259a29434e422649daa068703d96d43c9a) fixes
+- [77d5839](https://github.com/ai-warevo/template_cpp/commit/77d5839e280550920562a725a8310627807eabda) fixes
+- [70cfebc](https://github.com/ai-warevo/template_cpp/commit/70cfebc1a256dfd04365a3e9aceb61b2897dac9e) fixes
+- [27a0ce6](https://github.com/ai-warevo/template_cpp/commit/27a0ce620eba54ee54262938ce156c590372faa1) fixes
+- [25b8586](https://github.com/ai-warevo/template_cpp/commit/25b858602c49d60accd0d6c209247d98b0d8627c) fixes
+
 ## [0.6.9] - 2026-11-30
 
 ### Fixed
