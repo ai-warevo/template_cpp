@@ -2,7 +2,8 @@
 # Pushed to ghcr.io/ai-warevo/ci-cpp23:gcc-15-clang-22
 #
 # The combined C++ toolchain used by vLooper: both GCC 15 and Clang 22 (libstdc++ and
-# libc++), with one Conan cache prewarmed for the three target profiles.
+# libc++), with public ConanCenter configured. The Conan cache is not prewarmed;
+# vLooper mounts a persistent writable volume at /opt/conan2.
 
 ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
 FROM ${BASE_IMAGE}
@@ -47,33 +48,9 @@ COPY docker/profiles/clang-22-libcxx /opt/conan2/profiles/clang-22-libcxx
 
 # The public registry is the only remote. Conan 2.9.2+ seeds conancenter at this URL;
 # the update keeps an older base's default from pointing at the frozen legacy host.
-RUN (conan remote update conancenter --url=https://center2.conan.io || \
+# vLooper mounts a named volume at /opt/conan2; seed it writable by uid 10001.
+RUN mkdir -p /opt/conan2 && \
+    (conan remote update conancenter --url=https://center2.conan.io || \
      conan remote add conancenter https://center2.conan.io --index=0) && \
-    conan remote list
-
-ARG TPL_SHA=c71ba8108755d7fd104959d86820547324f8d037
-ARG TOBUS_SHA=37684d003c01575f3d2f0acf14b288b1b455f719
-ARG SMLQ_SFW_SHA=166f248fbffaca5b7c321aa662da90f4b4964fbe
-
-COPY docker/prewarm-conan.sh /usr/local/bin/prewarm-conan.sh
-
-# Build the local recipes and the full Conan closure for all three profiles in one cache
-# home. Keep package binaries only; the projects still run their own `conan create` from
-# their sibling checkouts, so the seeded first-party packages are only an accelerator.
-# Ownership is fixed in this same layer: a later chown layer would duplicate the cache in
-# the final vLooper image.
-RUN git clone https://github.com/ai-warevo/tpl.git /tmp/prewarm/tpl && \
-    git -C /tmp/prewarm/tpl checkout --detach "${TPL_SHA}" && \
-    git clone https://github.com/ai-warevo/tobus.git /tmp/prewarm/tobus && \
-    git -C /tmp/prewarm/tobus checkout --detach "${TOBUS_SHA}" && \
-    git clone https://github.com/ai-warevo/smlq_sfw.git /tmp/prewarm/smlq_sfw && \
-    git -C /tmp/prewarm/smlq_sfw checkout --detach "${SMLQ_SFW_SHA}" && \
-    chmod +x /usr/local/bin/prewarm-conan.sh && \
-    /usr/local/bin/prewarm-conan.sh && \
-    printf 'tpl=%s\ntobus=%s\nsmlq_sfw=%s\nprofiles=gcc-15,clang-22-libstdcxx,clang-22-libcxx\nbuild_types=Debug,Release\n' \
-        "${TPL_SHA}" "${TOBUS_SHA}" "${SMLQ_SFW_SHA}" \
-        > /opt/conan2/prewarm-revisions.txt && \
-    rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s \
-           /opt/conan2/p/b/*/b /opt/conan2/p/b/*/s /tmp/prewarm && \
-    conan list '*' && \
+    conan remote list && \
     chown -R 10001:10001 /opt/conan2

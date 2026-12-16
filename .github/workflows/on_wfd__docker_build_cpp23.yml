@@ -116,7 +116,7 @@ jobs:
           '
 
   verify-combined:
-    name: Verify combined toolchain and Conan cache
+    name: Verify combined toolchain and Conan configuration
     needs: build-variants
     runs-on: ubuntu-latest
     steps:
@@ -137,7 +137,5 @@ jobs:
             conan --version
             conan remote list
             conan remote list | grep -q "conancenter: https://center2.conan.io"
-            conan list "aw_tpl/*" | grep -q "aw_tpl/"
-            conan list "aw_tobus/*" | grep -q "aw_tobus/"
-            test -s /opt/conan2/prewarm-revisions.txt
+            test "$(stat -c %u /opt/conan2)" = "10001"
           '
