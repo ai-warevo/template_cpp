@@ -54,9 +54,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [gcc-15, clang-22-libstdcxx, clang-22-libcxx]
+        variant: [gcc-15, clang-22-libstdcxx, clang-22-libcxx, gcc-15-clang-22]
     steps:
       - uses: actions/checkout@main
+
+      # The combined image is large; the 26.04 runner keeps each containerd layer twice.
+      - name: Free runner disk
+        if: matrix.variant == 'gcc-15-clang-22'
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet /usr/local/share/boost
+          sudo apt-get clean
+          df -h /
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -105,4 +113,31 @@ jobs:
             cmake --version | head -1
             ninja --version
             $CXX --version | head -1
+          '
+
+  verify-combined:
+    name: Verify combined toolchain and Conan cache
+    needs: build-variants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet /usr/local/share/boost
+          sudo apt-get clean
+          df -h /
+
+      - name: Verify gcc-15-clang-22
+        run: |
+          docker run --rm ghcr.io/ai-warevo/ci-cpp23:gcc-15-clang-22 sh -c '
+            set -eu
+            cmake --version | head -1
+            ninja --version
+            g++-15 --version | head -1
+            clang++-22 --version | head -1
+            conan --version
+            conan remote list
+            conan remote list | grep -q "conancenter: https://center2.conan.io"
+            conan list "aw_tpl/*" | grep -q "aw_tpl/"
+            conan list "aw_tobus/*" | grep -q "aw_tobus/"
+            test -s /opt/conan2/prewarm-revisions.txt
           '

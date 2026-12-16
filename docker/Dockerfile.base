@@ -37,7 +37,7 @@ ENV UV_TOOL_BIN_DIR=/usr/local/bin
 ENV CONAN_HOME=/opt/conan2
 ENV AW_DEPS_DIR=/opt/deps
 
-RUN uv tool install --no-cache conan && \
+RUN uv tool install --no-cache 'conan==2.35.0' && \
     cmake --version && \
     ninja --version && \
     conan --version

@@ -16,6 +16,8 @@ Maintainer notes (see AGENTS.md, "Changelog and releases"):
 
 ### Changed
 
+- Pin Conan to 2.35.0 in the base image.
+- Add the `gcc-15-clang-22` toolchain image with GCC 15, Clang 22 (libstdc++ and libc++) and a prewarmed public-ConanCenter cache for the three project profiles.
 - Upgrade Docker images and CI from clang-18 to clang-22 for full C++23 module support (`import std;`).
 - Update CI container build workflows to use `clang-22-libstdc` and `clang-22-libcxx` variants.
 - Ensure `libstdc++-15-dev` is installed in `clang-22-libstdc` image for C++23 module resolution.

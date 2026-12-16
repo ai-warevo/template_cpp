@@ -1,0 +1,79 @@
+# syntax=docker/dockerfile:1.7
+# Pushed to ghcr.io/ai-warevo/ci-cpp23:gcc-15-clang-22
+#
+# The combined C++ toolchain used by vLooper: both GCC 15 and Clang 22 (libstdc++ and
+# libc++), with one Conan cache prewarmed for the three target profiles.
+
+ARG BASE_IMAGE=ghcr.io/ai-warevo/ci-cpp23:base
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        clang-22 \
+        clang-format-22 \
+        clang-tidy-22 \
+        clang-tools-22 \
+        g++-15 \
+        gcc-15 \
+        gcovr \
+        libc++-22-dev \
+        libc++abi-22-dev \
+        libclang-rt-22-dev \
+        libstdc++-15-dev \
+        libxml2-dev \
+        lld-22 \
+        llvm-22-tools \
+        pkg-config && \
+    rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /lib/share && \
+    ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++ && \
+    ln -sf /usr/bin/gcc-15 /usr/bin/gcc && \
+    ln -sf /usr/bin/g++-15 /usr/bin/g++ && \
+    ln -sf /usr/bin/clang-22 /usr/bin/clang && \
+    ln -sf /usr/bin/clang++-22 /usr/bin/clang++ && \
+    ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format && \
+    ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy && \
+    ln -sf /usr/bin/lld-22 /usr/bin/lld && \
+    ln -sf /usr/bin/llvm-cov-22 /usr/bin/llvm-cov && \
+    ln -sf /usr/bin/llvm-profdata-22 /usr/bin/llvm-profdata && \
+    g++-15 --version && \
+    clang++-22 --version
+
+COPY docker/profiles/gcc-15 /opt/conan2/profiles/gcc-15
+COPY docker/profiles/clang-22-libstdcxx /opt/conan2/profiles/clang-22-libstdcxx
+COPY docker/profiles/clang-22-libcxx /opt/conan2/profiles/clang-22-libcxx
+
+# The public registry is the only remote. Conan 2.9.2+ seeds conancenter at this URL;
+# the update keeps an older base's default from pointing at the frozen legacy host.
+RUN (conan remote update conancenter --url=https://center2.conan.io || \
+     conan remote add conancenter https://center2.conan.io --index=0) && \
+    conan remote list
+
+ARG TPL_SHA=c71ba8108755d7fd104959d86820547324f8d037
+ARG TOBUS_SHA=37684d003c01575f3d2f0acf14b288b1b455f719
+ARG SMLQ_SFW_SHA=166f248fbffaca5b7c321aa662da90f4b4964fbe
+
+COPY docker/prewarm-conan.sh /usr/local/bin/prewarm-conan.sh
+
+# Build the local recipes and the full Conan closure for all three profiles in one cache
+# home. Keep package binaries only; the projects still run their own `conan create` from
+# their sibling checkouts, so the seeded first-party packages are only an accelerator.
+# Ownership is fixed in this same layer: a later chown layer would duplicate the cache in
+# the final vLooper image.
+RUN git clone https://github.com/ai-warevo/tpl.git /tmp/prewarm/tpl && \
+    git -C /tmp/prewarm/tpl checkout --detach "${TPL_SHA}" && \
+    git clone https://github.com/ai-warevo/tobus.git /tmp/prewarm/tobus && \
+    git -C /tmp/prewarm/tobus checkout --detach "${TOBUS_SHA}" && \
+    git clone https://github.com/ai-warevo/smlq_sfw.git /tmp/prewarm/smlq_sfw && \
+    git -C /tmp/prewarm/smlq_sfw checkout --detach "${SMLQ_SFW_SHA}" && \
+    chmod +x /usr/local/bin/prewarm-conan.sh && \
+    /usr/local/bin/prewarm-conan.sh && \
+    printf 'tpl=%s\ntobus=%s\nsmlq_sfw=%s\nprofiles=gcc-15,clang-22-libstdcxx,clang-22-libcxx\nbuild_types=Debug,Release\n' \
+        "${TPL_SHA}" "${TOBUS_SHA}" "${SMLQ_SFW_SHA}" \
+        > /opt/conan2/prewarm-revisions.txt && \
+    rm -rf /opt/conan2/p/*/b /opt/conan2/p/*/s \
+           /opt/conan2/p/b/*/b /opt/conan2/p/b/*/s /tmp/prewarm && \
+    conan list '*' && \
+    chown -R 10001:10001 /opt/conan2

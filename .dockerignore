@@ -1,4 +1,5 @@
 *
 !docker/conanfile.txt
+!docker/prewarm-conan.sh
 !docker/profiles/
 !docker/profiles/*
